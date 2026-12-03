@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B6FE0">
+  <title>TaskMate — งานทั้งหมด</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- หน้าจอ 3: รายการงานทั้งหมด + หน้าจอ 6: ตัวกรอง (Bottom Sheet) — FR-02, FR-05, FR-06 -->
+<body>
+  <a class="skip-link" href="#task-list">ข้ามไปรายการงาน</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <h1 data-i18n="tasks.title">งานทั้งหมด</h1>
+      <span class="muted" id="result-count" aria-live="polite"></span>
+    </header>
+
+    <main class="content" id="main">
+      <div class="search-row" role="search">
+        <div class="search-box">
+          <span id="search-icon"></span>
+          <label for="q" class="sr-only">ค้นหางาน</label>
+          <input type="search" id="q" placeholder="ค้นหางาน..." data-i18n-ph="tasks.search" autocomplete="off" enterkeyhint="search">
+        </div>
+        <button type="button" class="btn btn-outline filter-btn" id="filter-btn" aria-haspopup="dialog" aria-controls="filter-sheet">
+          <span data-i18n="tasks.filter">กรอง</span>
+          <span class="count-badge" id="filter-count" hidden></span>
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="มุมมอง">
+        <button type="button" class="tab" role="tab" data-tab="all" data-i18n="tab.all">ทั้งหมด</button>
+        <button type="button" class="tab" role="tab" data-tab="today" data-i18n="tab.today">วันนี้</button>
+        <button type="button" class="tab" role="tab" data-tab="week" data-i18n="tab.week">สัปดาห์นี้</button>
+        <button type="button" class="tab" role="tab" data-tab="done" data-i18n="tab.done">เสร็จแล้ว</button>
+      </div>
+
+      <div class="list-toolbar">
+        <div class="sort-wrap">
+          <label for="sort" data-i18n="tasks.sortBy">เรียงตาม:</label>
+          <select id="sort">
+            <option value="priority" data-i18n="sort.priority">ความสำคัญ</option>
+            <option value="due" data-i18n="sort.due">วันครบกำหนด</option>
+            <option value="created" data-i18n="sort.created">สร้างล่าสุด</option>
+          </select>
+        </div>
+      </div>
+
+      <ul class="task-list" id="task-list" aria-label="รายการงาน"></ul>
+      <p class="hint" data-i18n="tasks.swipeHint">ปัดซ้าย = ลบ | ปัดขวา = เสร็จ</p>
+    </main>
+
+    <a class="fab" href="task-form.html" aria-label="เพิ่มงานใหม่" data-i18n-label="common.addTask" id="fab"></a>
+    <nav class="app-nav" id="app-nav"></nav>
+  </div>
+
+  <!-- หน้าจอ 6: Bottom Sheet ตัวกรอง -->
+  <dialog class="sheet" id="filter-sheet" aria-labelledby="sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-title" data-i18n="filter.title">ตัวกรอง</h2>
+      <button type="button" class="btn-link" id="clear-filters" data-i18n="filter.clear">ล้างค่า</button>
+    </div>
+    <form id="filter-form" novalidate>
+      <fieldset>
+        <legend data-i18n="filter.status">สถานะ</legend>
+        <div class="chips">
+          <input type="radio" name="status" id="st-all" value="all"><label for="st-all" data-i18n="filter.all">ทั้งหมด</label>
+          <input type="radio" name="status" id="st-open" value="open"><label for="st-open" data-i18n="filter.open">ค้างอยู่</label>
+          <input type="radio" name="status" id="st-done" value="done"><label for="st-done" data-i18n="filter.done">เสร็จแล้ว</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="filter.priority">ความสำคัญ</legend>
+        <div class="chips">
+          <input type="checkbox" name="priority" id="pr-high" value="high"><label for="pr-high" data-i18n="prio.high">สูง</label>
+          <input type="checkbox" name="priority" id="pr-medium" value="medium"><label for="pr-medium" data-i18n="prio.medium">กลาง</label>
+          <input type="checkbox" name="priority" id="pr-low" value="low"><label for="pr-low" data-i18n="prio.low">ต่ำ</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="filter.category">หมวดหมู่</legend>
+        <div class="chips" id="cat-chips"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-i18n="filter.range">ช่วงวันที่</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-from" data-i18n="filter.from">เริ่ม</label>
+            <input type="date" id="f-from" name="from">
+          </div>
+          <div class="field">
+            <label for="f-to" data-i18n="filter.to">ถึง</label>
+            <input type="date" id="f-to" name="to">
+          </div>
+        </div>
+      </fieldset>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="apply-btn">แสดงผลลัพธ์</button>
+    </form>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/pages/tasks.js"></script>
+</body>
+</html>
