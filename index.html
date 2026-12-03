@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B6FE0">
+  <title>TaskMate — เข้าสู่ระบบ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- หน้าจอ 1: เข้าสู่ระบบ / สมัครสมาชิก -->
+<body class="auth-page no-nav">
+  <main class="auth" id="main">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h1>TaskMate</h1>
+      <p data-i18n="auth.tagline">จัดการงานของคุณให้เป็นระเบียบ</p>
+    </div>
+
+    <!-- แท็บสลับโหมดในหน้าเดียว -->
+    <div class="tabs-auth" role="tablist" aria-label="เลือกโหมด">
+      <button type="button" class="tab-btn" role="tab" id="tab-login" aria-controls="login-form" aria-selected="true" data-i18n="auth.login">เข้าสู่ระบบ</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-register" aria-controls="register-form" aria-selected="false" tabindex="-1" data-i18n="auth.register">สมัครสมาชิก</button>
+    </div>
+
+    <!-- ฟอร์มเข้าสู่ระบบ -->
+    <form id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+      <div class="form-alert" id="login-alert" role="alert"></div>
+      <div class="field">
+        <label for="login-email" data-i18n="auth.email">อีเมล</label>
+        <input type="email" id="login-email" name="email" autocomplete="email" inputmode="email" placeholder="name@email.com">
+      </div>
+      <div class="field">
+        <label for="login-password" data-i18n="auth.password">รหัสผ่าน</label>
+        <div class="input-wrap">
+          <input type="password" id="login-password" name="password" autocomplete="current-password">
+          <button type="button" class="btn-link toggle-pw" aria-controls="login-password" aria-pressed="false" data-i18n="auth.show">แสดง</button>
+        </div>
+      </div>
+      <div class="forgot-row">
+        <button type="button" class="btn-link" id="forgot-btn" data-i18n="auth.forgot">ลืมรหัสผ่าน?</button>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="auth.login">เข้าสู่ระบบ</button>
+    </form>
+
+    <!-- ฟอร์มสมัครสมาชิก -->
+    <form id="register-form" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+      <div class="form-alert" id="register-alert" role="alert"></div>
+      <div class="field">
+        <label for="reg-name"><span data-i18n="auth.name">ชื่อ-นามสกุล</span> <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="reg-name" name="name" autocomplete="name" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="reg-email"><span data-i18n="auth.email">อีเมล</span> <span class="req" aria-hidden="true">*</span></label>
+        <input type="email" id="reg-email" name="email" autocomplete="email" inputmode="email" placeholder="name@email.com">
+      </div>
+      <div class="field">
+        <label for="reg-password"><span data-i18n="auth.password">รหัสผ่าน</span> <span class="req" aria-hidden="true">*</span></label>
+        <div class="input-wrap">
+          <input type="password" id="reg-password" name="password" autocomplete="new-password" aria-describedby="pw-hint">
+          <button type="button" class="btn-link toggle-pw" aria-controls="reg-password" aria-pressed="false" data-i18n="auth.show">แสดง</button>
+        </div>
+        <p class="field-hint" id="pw-hint" data-i18n="auth.pwHint">อย่างน้อย 8 ตัวอักษร มีทั้งตัวอักษรและตัวเลข</p>
+      </div>
+      <div class="field">
+        <label for="reg-confirm"><span data-i18n="auth.confirm">ยืนยันรหัสผ่าน</span> <span class="req" aria-hidden="true">*</span></label>
+        <input type="password" id="reg-confirm" name="confirm" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="auth.register">สมัครสมาชิก</button>
+    </form>
+
+    <div class="divider" data-i18n="auth.or">หรือ</div>
+    <!-- หมายเหตุ: Google Login ไม่อยู่ใน Requirements (DESIGN.md ข้อ 6.4) แสดงตาม Wireframe แต่ยังไม่เปิดใช้ -->
+    <button type="button" class="btn btn-outline btn-block" id="google-btn" data-i18n="auth.google">ดำเนินการต่อด้วย Google</button>
+
+    <div class="demo-box">
+      <span><strong data-i18n="auth.demo">ทดลองใช้งาน</strong><br><span id="demo-email"></span></span>
+      <button type="button" class="btn btn-outline-primary" id="demo-btn" data-i18n="auth.demoFill">กรอกบัญชีทดลอง</button>
+    </div>
+
+    <p class="secure-note" id="secure-note"></p>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/pages/login.js"></script>
+</body>
+</html>

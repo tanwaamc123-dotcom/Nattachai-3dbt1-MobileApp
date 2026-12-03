@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B6FE0">
+  <title>TaskMate — เพิ่มงาน</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- หน้าจอ 4: เพิ่ม / แก้ไขงาน — FR-01, 02, 03, 04, 07, 09 (ใช้ไฟล์เดียว: ?id=xxx = โหมดแก้ไข) -->
+<body class="no-nav">
+  <div class="app-shell no-nav">
+    <header class="topbar topbar--sub">
+      <button type="button" class="btn-link" data-back="tasks.html"><span id="back-icon"></span><span data-i18n="common.cancel">ยกเลิก</span></button>
+      <h1 id="page-title">เพิ่มงานใหม่</h1>
+      <button type="submit" form="task-form" class="btn-link" data-i18n="common.save">บันทึก</button>
+    </header>
+
+    <main class="content narrow" id="main">
+      <form id="task-form" novalidate>
+        <div class="field">
+          <label for="title"><span data-i18n="form.title">ชื่องาน</span> <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="title" name="title" placeholder="เช่น ส่งรายงาน" data-i18n-ph="form.titlePh" maxlength="100" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+          <label for="description" data-i18n="form.desc">รายละเอียด</label>
+          <textarea id="description" name="description" placeholder="เพิ่มโน้ต..." data-i18n-ph="form.descPh" maxlength="500" aria-describedby="desc-count"></textarea>
+          <span class="char-count" id="desc-count" aria-live="polite">0/500</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="date" data-i18n="form.date">วันที่ครบกำหนด</label>
+            <input type="date" id="date" name="date">
+          </div>
+          <div class="field">
+            <label for="time" data-i18n="form.time">เวลา</label>
+            <input type="time" id="time" name="time">
+          </div>
+        </div>
+
+        <fieldset>
+          <legend data-i18n="form.priority">ความสำคัญ</legend>
+          <div class="segmented">
+            <input type="radio" name="priority" id="p-high" value="high"><label for="p-high" data-i18n="prio.high">สูง</label>
+            <input type="radio" name="priority" id="p-medium" value="medium" checked><label for="p-medium" data-i18n="prio.medium">กลาง</label>
+            <input type="radio" name="priority" id="p-low" value="low"><label for="p-low" data-i18n="prio.low">ต่ำ</label>
+          </div>
+        </fieldset>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="category" data-i18n="form.category">หมวดหมู่</label>
+            <select id="category" name="category"></select>
+          </div>
+          <div class="field">
+            <label for="reminder" data-i18n="form.reminder">แจ้งเตือน</label>
+            <select id="reminder" name="reminder">
+              <option value="none" data-i18n="rem.none">ไม่แจ้งเตือน</option>
+              <option value="15m" data-i18n="rem.15m">ก่อน 15 นาที</option>
+              <option value="1h" data-i18n="rem.1h">ก่อน 1 ชั่วโมง</option>
+              <option value="1d" data-i18n="rem.1d">ก่อน 1 วัน</option>
+            </select>
+          </div>
+        </div>
+        <div class="link-row"><a href="categories.html" data-i18n="form.manageCats">จัดการหมวดหมู่</a></div>
+
+        <div class="field">
+          <label for="repeat" data-i18n="form.repeat">ทำซ้ำ</label>
+          <select id="repeat" name="repeat">
+            <option value="none" data-i18n="rep.none">ไม่ทำซ้ำ</option>
+            <option value="daily" data-i18n="rep.daily">ทุกวัน</option>
+            <option value="weekly" data-i18n="rep.weekly">ทุกสัปดาห์</option>
+            <option value="monthly" data-i18n="rep.monthly">ทุกเดือน</option>
+          </select>
+        </div>
+
+        <fieldset>
+          <legend data-i18n="form.subtasks">งานย่อย</legend>
+          <ul class="subtask-edit" id="subtask-list"></ul>
+          <p class="field-error" id="subtask-error"></p>
+          <button type="button" class="btn-link" id="add-subtask" data-i18n="form.addSub">+ เพิ่มงานย่อย</button>
+        </fieldset>
+
+        <div class="form-footer">
+          <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="form.saveTask">บันทึกงาน</button>
+        </div>
+      </form>
+    </main>
+
+    <nav class="app-nav desktop-only" id="app-nav"></nav>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/pages/task-form.js"></script>
+</body>
+</html>
