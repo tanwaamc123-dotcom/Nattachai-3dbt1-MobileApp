@@ -84,6 +84,11 @@ if ($taskId !== '' && !valid_id($taskId)) {
 if (count($subtasks) > 20) {
     $errors[] = 'งานย่อยมีได้ไม่เกิน 20 รายการ';
 }
+// งานย่อยห้ามซ้ำกัน (ไม่สนตัวพิมพ์เล็ก/ใหญ่)
+$lowered = array_map(fn(string $s): string => mb_strtolower($s, 'UTF-8'), $subtasks);
+if (count($lowered) !== count(array_unique($lowered))) {
+    $errors[] = 'มีงานย่อยที่ชื่อซ้ำกัน';
+}
 foreach ($subtasks as $i => $sub) {
     if (text_length($sub) > 100) {
         $errors[] = 'งานย่อยข้อที่ ' . ($i + 1) . ' ยาวเกิน 100 ตัวอักษร';

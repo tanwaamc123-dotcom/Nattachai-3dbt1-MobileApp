@@ -1,0 +1,2 @@
+# ไม่ให้เปิดไฟล์ภายในโฟลเดอร์นี้โดยตรงผ่าน Browser (Apache 2.4)
+Require all denied

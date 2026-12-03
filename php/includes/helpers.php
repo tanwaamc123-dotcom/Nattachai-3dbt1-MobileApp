@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 date_default_timezone_set('Asia/Bangkok');
 header('Content-Type: text/html; charset=UTF-8');
+header('X-Content-Type-Options: nosniff');   // กัน Browser เดาชนิดไฟล์เอง
 
 /** แปลงอักขระพิเศษ (< > & " ') เป็น HTML entity — ใช้ทุกครั้งที่ echo ข้อมูลผู้ใช้ */
 function e(?string $text): string
@@ -70,7 +71,11 @@ function text_length(string $text): int
 function valid_date(string $text): bool
 {
     $d = DateTime::createFromFormat('!Y-m-d', $text);
-    return $d !== false && $d->format('Y-m-d') === $text;
+    if ($d === false || $d->format('Y-m-d') !== $text) {
+        return false;
+    }
+    $year = (int) $d->format('Y');
+    return $year >= 2000 && $year <= 2100;   // กันปีที่ผิดปกติ เช่น 0001 หรือ 9999
 }
 
 /** ตรวจเวลารูปแบบ HH:MM */

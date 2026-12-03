@@ -1,0 +1,89 @@
+$ git log --oneline --graph --decorate
+* 77d49e6 (HEAD -> main) Update README: PHP features, run instructions and Git notes
+* 8710c8e Harden server-side validation
+* a8a1654 Initial commit: TaskMate mobile-first web app with PHP form handlers
+
+$ git log --stat
+commit 77d49e6d8ad725a58d90549cfd73f71ca023e55c
+Author: tanwaamc123-dotcom <tanwaamc123@gmail.com>
+Date:   2026-12-03
+
+    Update README: PHP features, run instructions and Git notes
+    
+    - document php/ handlers, search page and server-side validation rules
+    - add PHP built-in server command and Git workflow section
+    - note that PHP data is not persisted
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md | 32 +++++++++++++++++++++++++++++---
+ 1 file changed, 29 insertions(+), 3 deletions(-)
+
+commit 8710c8e77b2f51f864e13cd88efa718a00eff437
+Author: tanwaamc123-dotcom <tanwaamc123@gmail.com>
+Date:   2026-12-03
+
+    Harden server-side validation
+    
+    - reject dates outside 2000-2100 (e.g. 9999-01-01)
+    - reject duplicate subtasks (case-insensitive)
+    - send X-Content-Type-Options: nosniff
+    - deny direct web access to php/includes and php/data (.htaccess)
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ php/data/.htaccess       | 2 ++
+ php/handle-task.php      | 5 +++++
+ php/includes/.htaccess   | 2 ++
+ php/includes/helpers.php | 7 ++++++-
+ 4 files changed, 15 insertions(+), 1 deletion(-)
+
+commit a8a1654417572f6bed12a0fc841b71b1c0ed2493
+Author: tanwaamc123-dotcom <tanwaamc123@gmail.com>
+Date:   2026-12-03
+
+    Initial commit: TaskMate mobile-first web app with PHP form handlers
+    
+    - 9 screens (HTML/CSS/vanilla JS) with mock data in localStorage
+    - PHP handlers for task, register and category forms (server-side validation)
+    - PHP array search page (php/search.php)
+    - docs: requirements, design, wireframe
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+ .gitignore                     |  26 ++
+ README.md                      |  50 +++
+ Report-1-Nattachai.md          | 101 ++++++
+ categories.html                |  49 +++
+ css/style.css                  | 739 +++++++++++++++++++++++++++++++++++++++++
+ dashboard.html                 |  70 ++++
+ docs/DESIGN-2.md               | 341 +++++++++++++++++++
+ docs/Nattachai-Requirements.md | 118 +++++++
+ docs/Wireframe.pdf             | Bin 0 -> 96349 bytes
+ index.html                     |  92 +++++
+ js/data.js                     | 119 +++++++
+ js/i18n.js                     | 133 ++++++++
+ js/pages/categories.js         | 100 ++++++
+ js/pages/dashboard.js          |  63 ++++
+ js/pages/login.js              | 118 +++++++
+ js/pages/notifications.js      |  97 ++++++
+ js/pages/settings.js           | 143 ++++++++
+ js/pages/task-detail.js        | 142 ++++++++
+ js/pages/task-form.js          | 148 +++++++++
+ js/pages/tasks.js              | 191 +++++++++++
+ js/search-live.js              |  28 ++
+ js/store.js                    | 394 ++++++++++++++++++++++
+ js/ui.js                       | 444 +++++++++++++++++++++++++
+ js/validation.js               | 129 +++++++
+ notifications.html             |  30 ++
+ php/data/tasks.php             |  23 ++
+ php/handle-category.php        |  44 +++
+ php/handle-register.php        |  64 ++++
+ php/handle-task.php            | 124 +++++++
+ php/includes/helpers.php       | 162 +++++++++
+ php/search.php                 | 142 ++++++++
+ settings.html                  |  86 +++++
+ task-detail.html               |  31 ++
+ task-form.html                 | 103 ++++++
+ tasks.html                     | 111 +++++++
+ 35 files changed, 4755 insertions(+)
