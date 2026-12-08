@@ -158,6 +158,13 @@ function render_page(string $title, string $bodyHtml, string $backHref): void
 HTML;
 }
 
+/** Post/Redirect/Get: หลังบันทึกสำเร็จให้ไปหน้าอื่นด้วย 303 กดรีเฟรชแล้วไม่บันทึกซ้ำ */
+function redirect_to(string $url): void
+{
+    header('Location: ' . $url, true, 303);
+    exit;
+}
+
 /** ตอบ 422 พร้อมรายการข้อผิดพลาด แล้วจบการทำงาน */
 function fail_validation(string $title, array $errors, string $backHref): void
 {

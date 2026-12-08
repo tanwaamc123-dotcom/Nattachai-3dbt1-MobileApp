@@ -25,6 +25,18 @@
     `<option value="">${esc(t('common.noCategory', 'ไม่มีหมวด'))}</option>` +
     Store.categories().map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
 
+  // โหมด PHP (ฟอร์มมี action): ใช้หมวดหมู่จากฐานข้อมูล เพราะ PHP ต้องการ category_id จริง ไม่ใช่ id ใน localStorage
+  if (form.getAttribute('action')) {
+    const noCat = `<option value="">${esc(t('common.noCategory', 'ไม่มีหมวด'))}</option>`;
+    f.category.innerHTML = noCat;
+    fetch('php/categories.php', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((cats) => {
+        f.category.innerHTML = noCat + cats.map((c) => `<option value="${esc(String(c.id))}">${esc(c.name)}</option>`).join('');
+      })
+      .catch(() => { /* ติดต่อไม่ได้: คงไว้แค่ "ไม่มีหมวด" ยังบันทึกงานได้ */ });
+  }
+
   /* ---------- งานย่อยแบบเพิ่ม/ลบได้ ---------- */
   const subList = $('#subtask-list');
   function addSubtaskRow(s = { id: '', title: '', done: false }, focus = false) {

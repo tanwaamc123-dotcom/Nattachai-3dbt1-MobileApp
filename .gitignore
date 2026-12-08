@@ -1,0 +1,5 @@
+# ค่าเชื่อมต่อฐานข้อมูลจริงของแต่ละเครื่อง (ห้ามเผยแพร่)
+php/config/database.local.php
+
+# ไฟล์ส่งงาน
+nattachai-MobileApp-full.zip

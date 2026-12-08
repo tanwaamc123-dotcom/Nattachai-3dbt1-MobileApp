@@ -1,7 +1,9 @@
 <?php
 /* =========================================================
- * search.php — ค้นหางานจาก PHP Array (ไม่ใช้ฐานข้อมูล)
+ * search.php — รายการงาน + ค้นหา จากฐานข้อมูล (ตาราง tasks + categories)
+ *  (เดิมอ่านจาก PHP Array php/data/tasks.php — เก็บไฟล์เดิมไว้ ไม่ได้ลบ)
  *
+ *  GET search.php?saved=ID         → แสดงข้อความ "บันทึกแล้ว" หลังเพิ่มงานจาก task-form.html
  *  GET search.php?q=ค่า            → หน้าเต็ม (ใช้ได้แม้ปิด JavaScript)
  *  GET search.php?q=ค่า&partial=1  → ส่งเฉพาะรายการผลลัพธ์ (ให้ js/search-live.js สลับในหน้า)
  *
@@ -12,8 +14,10 @@
  * ========================================================= */
 declare(strict_types=1);
 require __DIR__ . '/includes/helpers.php';
+require __DIR__ . '/includes/db.php';
 
 const MAX_QUERY = 50;
+const MAX_ROWS  = 200;   // ข้อมูลส่วนตัวต่อคนมีไม่กี่ร้อยแถว จำกัดไว้กันหน้าใหญ่เกิน
 
 /** อ่าน ?q= อย่างปลอดภัย: ต้องเป็นข้อความ, ตัดช่องว่าง, จำกัดความยาว */
 function read_query(): string
@@ -27,23 +31,42 @@ function read_query(): string
 }
 
 /**
- * ค้นหา: คืนงานที่ชื่อมีทุกคำของ $query
- * mb_stripos = หาแบบไม่สนตัวพิมพ์และรองรับภาษาไทย (strpos นับเป็นไบต์ ใช้ไม่ได้)
+ * ค้นหาจากฐานข้อมูล: คืนงานของผู้ใช้ที่ชื่อมี "ทุกคำ" ของ $query
+ *  - ทุกคำเป็น placeholder (?) ของ Prepared Statement ไม่ต่อข้อความผู้ใช้ลง SQL
+ *  - LIKE + utf8mb4_unicode_ci = ไม่สนตัวพิมพ์เล็ก/ใหญ่ และรองรับภาษาไทย
+ *  - เรียง: ค้างก่อนเสร็จ → ความสำคัญ สูง/กลาง/ต่ำ → กำหนดส่งใกล้ก่อน (ไม่มีกำหนดอยู่ท้าย)
  */
-function search_tasks(array $tasks, string $query): array
+function search_tasks(PDO $pdo, int $userId, string $query): array
 {
-    $words = $query === '' ? [] : explode(' ', $query);
-    if (!$words) {
-        return $tasks;           // ไม่ได้พิมพ์อะไร = แสดงทั้งหมด
+    $sql = "SELECT t.task_id AS id, t.title, t.priority, t.due_at AS due, t.is_done AS done,
+                   COALESCE(c.name, 'ไม่มีหมวด') AS category
+            FROM tasks t
+            LEFT JOIN categories c ON c.category_id = t.category_id
+            WHERE t.user_id = ?";
+    $params = [$userId];
+
+    foreach ($query === '' ? [] : explode(' ', $query) as $word) {
+        $sql .= " AND t.title LIKE ?";
+        $params[] = '%' . like_escape($word) . '%';
     }
-    return array_values(array_filter($tasks, function (array $task) use ($words): bool {
-        foreach ($words as $word) {
-            if (mb_stripos($task['title'], $word, 0, 'UTF-8') === false) {
-                return false;
-            }
-        }
-        return true;
-    }));
+    $sql .= " ORDER BY t.is_done, FIELD(t.priority, 'high', 'medium', 'low'), t.due_at IS NULL, t.due_at, t.task_id DESC
+              LIMIT " . MAX_ROWS;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+/** งานที่เพิ่งบันทึก (จาก ?saved=ID) — ดึงจากฐานข้อมูลจริงเพื่อยืนยันว่าบันทึกสำเร็จ */
+function find_saved_task(PDO $pdo, int $userId): ?array
+{
+    $id = $_GET['saved'] ?? '';
+    if (!is_string($id) || preg_match('/^[1-9][0-9]{0,9}$/', $id) !== 1) {
+        return null;
+    }
+    $stmt = $pdo->prepare('SELECT task_id, title FROM tasks WHERE task_id = ? AND user_id = ?');
+    $stmt->execute([(int) $id, $userId]);
+    return $stmt->fetch() ?: null;
 }
 
 /** แสดงชื่องานโดยเน้นส่วนที่ตรงด้วย <mark> — escape ทุกชิ้นก่อนต่อ HTML */
@@ -82,7 +105,7 @@ function render_results(array $results, string $query): string
         $html .= '<li><article class="task-card prio-' . e($p) . ($t['done'] ? ' is-done' : '') . '">'
                . '<div class="task-main" style="padding-left:12px">'
                . '<span class="task-title">' . highlight($t['title'], $query) . '</span>'
-               . '<span class="task-meta"><span>' . e(date('j/n/Y H:i', strtotime($t['due']))) . '</span>'
+               . '<span class="task-meta"><span>' . e($t['due'] !== null ? date('j/n/Y H:i', strtotime($t['due'])) : 'ไม่มีกำหนดส่ง') . '</span>'
                . ($t['done'] ? '<span class="sep">|</span><span class="text-success">เสร็จแล้ว</span>' : '') . '</span></div>'
                . '<span class="task-tags"><span class="chip">' . e($t['category']) . '</span>'
                . '<span class="prio-badge prio-badge-' . e($p) . '">' . e($priority[$p] ?? '') . '</span></span>'
@@ -91,12 +114,24 @@ function render_results(array $results, string $query): string
     return $html . '</ul>';
 }
 
-$tasks   = require __DIR__ . '/data/tasks.php';
-$query   = read_query();
-$results = search_tasks($tasks, $query);
+$query = read_query();
+$partial = ($_GET['partial'] ?? '') === '1';
+try {
+    $pdo     = db();
+    $userId  = current_user_id();
+    $results = search_tasks($pdo, $userId, $query);
+    $saved   = $partial ? null : find_saved_task($pdo, $userId);
+} catch (PDOException | RuntimeException $e) {
+    if ($partial) {                       // live search: ตอบสั้น ๆ ให้ JS คงผลเดิมไว้
+        error_log('[TaskMate DB] ' . $e->getMessage());
+        http_response_code(500);
+        exit;
+    }
+    fail_database($e, '../tasks.html');
+}
 
 // โหมดเฉพาะผลลัพธ์ สำหรับ live search
-if (($_GET['partial'] ?? '') === '1') {
+if ($partial) {
     echo render_results($results, $query);
     exit;
 }
@@ -120,6 +155,9 @@ if (($_GET['partial'] ?? '') === '1') {
     </header>
 
     <main class="content narrow" id="main">
+      <?php if ($saved): ?>
+        <div class="notice-bar" role="status">บันทึกงาน “<?= e($saved['title']) ?>” ลงฐานข้อมูลแล้ว (รหัสงาน #<?= (int) $saved['task_id'] ?>)</div>
+      <?php endif; ?>
       <form method="get" action="search.php" role="search" id="search-form">
         <div class="search-row">
           <div class="search-box">
@@ -134,7 +172,7 @@ if (($_GET['partial'] ?? '') === '1') {
       <p class="hint" style="text-align:left">ค้นจากชื่องาน • ไม่ต้องพิมพ์ครบคำ • พิมพ์หลายคำเว้นวรรคได้ (ต้องตรงทุกคำ)</p>
 
       <div id="results" style="margin-top:16px"><?= render_results($results, $query) ?></div>
-      <p class="note">ข้อมูลตัวอย่างจาก PHP Array (php/data/tasks.php) ไม่ใช่ข้อมูลที่บันทึกไว้ในแอป</p>
+      <p class="note">ข้อมูลจากฐานข้อมูล MySQL (ตาราง tasks) • <a class="btn-link" href="../task-form.html">+ เพิ่มงานใหม่</a></p>
     </main>
   </div>
   <script src="../js/search-live.js"></script>

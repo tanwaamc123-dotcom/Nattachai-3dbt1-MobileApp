@@ -1,0 +1,2 @@
+# ไม่ให้เปิดไฟล์ตั้งค่าฐานข้อมูลผ่าน Browser (Apache 2.4)
+Require all denied

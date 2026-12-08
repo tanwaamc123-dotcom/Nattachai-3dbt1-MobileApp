@@ -1,8 +1,8 @@
 # TaskMate — Frontend Prototype
 
 ระบบจัดการงานส่วนตัว (Mobile-first Web App) พัฒนาจาก `docs/Nattachai-Requirements.md`, `docs/DESIGN-2.md` และ `docs/Wireframe.pdf`
-ใช้ HTML + CSS + Vanilla JavaScript + **Vanilla PHP** (ไม่มี framework, ไม่ต้อง build, ยังไม่ใช้ฐานข้อมูล)
-ข้อมูลของแอปเป็นข้อมูลจำลองใน localStorage ส่วน PHP ทำหน้าที่ตรวจฟอร์มฝั่ง Server และค้นหาจาก PHP Array
+ใช้ HTML + CSS + Vanilla JavaScript + **Vanilla PHP + PDO + MySQL/MariaDB** (ไม่มี framework, ไม่ต้อง build)
+ฟอร์มเพิ่มงาน/หมวดหมู่บันทึกลงฐานข้อมูล `taskmate` และหน้า `php/search.php` แสดงรายการจากฐานข้อมูล (หน้าอื่นยังใช้ localStorage) — วิธีติดตั้งและผลทดสอบดู `Report-2-Nattachai-Database.md`
 
 ## โครงสร้างไฟล์
 
